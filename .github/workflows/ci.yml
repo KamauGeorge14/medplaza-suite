@@ -97,11 +97,12 @@ jobs:
         run: mvn clean compile -q
 
       - name: 🔗 Run integration tests
-        run: mvn test -Dtest=AuthControllerTest -DfailIfNoTests=false
-        env:
-          SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/medplaza_test?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-          SPRING_DATASOURCE_USERNAME: root
-          SPRING_DATASOURCE_PASSWORD: root
+        run: |
+          mvn test -Dtest=AuthControllerTest -DfailIfNoTests=false \
+            -Dspring.datasource.url="jdbc:mysql://127.0.0.1:3306/medplaza_test?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true" \
+            -Dspring.datasource.username=root \
+            -Dspring.datasource.password=root \
+            -Dspring.jpa.hibernate.ddl-auto=create-drop
 
       - name: 📊 Upload integration test results
         uses: actions/upload-artifact@v4
