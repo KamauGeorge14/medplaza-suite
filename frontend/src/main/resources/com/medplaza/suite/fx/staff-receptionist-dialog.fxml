@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.medplaza.suite.fx.StaffReceptionistDialogController"
+      prefWidth="460" spacing="0">
+
+    <!-- Header -->
+    <VBox styleClass="dialog-header">
+        <Label fx:id="dialogTitleLabel" text="Register New Receptionist" styleClass="dialog-title"/>
+        <Label fx:id="dialogSubtitleLabel" text="Fill in the receptionist's details below" styleClass="section-subtitle"/>
+    </VBox>
+
+    <!-- Body -->
+    <VBox styleClass="dialog-body" spacing="14">
+
+        <!-- Name row -->
+        <HBox spacing="14">
+            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                <Label text="FIRST NAME" styleClass="form-label"/>
+                <TextField fx:id="firstNameField" styleClass="form-field" promptText="e.g. Jane"/>
+            </VBox>
+            <VBox HBox.hgrow="ALWAYS" spacing="4">
+                <Label text="LAST NAME" styleClass="form-label"/>
+                <TextField fx:id="lastNameField" styleClass="form-field" promptText="e.g. Doe"/>
+            </VBox>
+        </HBox>
+
+        <!-- Email -->
+        <VBox spacing="4">
+            <Label text="EMAIL ADDRESS" styleClass="form-label"/>
+            <TextField fx:id="emailField" styleClass="form-field" promptText="receptionist@medplaza.com"/>
+        </VBox>
+
+        <!-- Password -->
+        <VBox spacing="4">
+            <Label text="PASSWORD  (leave blank to keep current)" styleClass="form-label"/>
+            <PasswordField fx:id="passwordField" styleClass="form-password-field" promptText="Minimum 6 characters"/>
+        </VBox>
+
+        <!-- Phone -->
+        <VBox spacing="4">
+            <Label text="PHONE NUMBER" styleClass="form-label"/>
+            <TextField fx:id="phoneField" styleClass="form-field" promptText="+1234567890"/>
+        </VBox>
+
+        <!-- Active toggle -->
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <CheckBox fx:id="activeCheckBox" selected="true" text="Active (can login and access the system)"/>
+        </HBox>
+
+        <!-- Error label -->
+        <Label fx:id="errorLabel" styleClass="error-label" visible="false" managed="false" wrapText="true"/>
+
+    </VBox>
+
+    <!-- Footer -->
+    <HBox styleClass="dialog-footer" spacing="10">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Cancel" styleClass="secondary-btn" onAction="#handleCancel"/>
+        <Button fx:id="saveBtn" text="Register Receptionist" styleClass="primary-btn" onAction="#handleSave"/>
+    </HBox>
+
+</VBox>

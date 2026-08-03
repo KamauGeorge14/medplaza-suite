@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/17"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.medplaza.suite.fx.DashboardController"
+            prefHeight="800.0" prefWidth="1280.0">
+
+    <left>
+        <VBox styleClass="sidebar">
+            <VBox styleClass="sidebar-logo-area">
+                <Label text="MedPlaza" styleClass="sidebar-logo-title"/>
+                <Label text="SUITE  ·  CLINIC MANAGEMENT" styleClass="sidebar-logo-sub"/>
+            </VBox>
+            <VBox styleClass="sidebar-nav" VBox.vgrow="ALWAYS" spacing="2">
+                <Label text="MAIN MENU" styleClass="sidebar-section-label"/>
+                <Button fx:id="dashboardBtn"    text="  📊  Dashboard"      styleClass="sidebar-btn" onAction="#showDashboard"/>
+                <Button fx:id="patientsBtn"     text="  🧑‍⚕️  Patients"      styleClass="sidebar-btn" onAction="#showPatients"/>
+                <Button fx:id="appointmentsBtn" text="  📅  Appointments"   styleClass="sidebar-btn" onAction="#showAppointments"/>
+                <Button fx:id="invoicesBtn"     text="  💳  Invoices"       styleClass="sidebar-btn" onAction="#showInvoices"/>
+                <Button fx:id="queueBtn"        text="  🔢  Queue"          styleClass="sidebar-btn" onAction="#showQueue"/>
+                <Label  fx:id="adminSectionLabel" text="ADMIN PANEL"        styleClass="sidebar-section-label" visible="false" managed="false"/>
+                <Button fx:id="staffBtn"        text="  👥  Staff Mgmt"     styleClass="sidebar-btn" onAction="#showStaff"   visible="false" managed="false"/>
+                <Button fx:id="reportsBtn"      text="  📈  Reports"        styleClass="sidebar-btn" onAction="#showReports" visible="false" managed="false"/>
+                <Region VBox.vgrow="ALWAYS"/>
+            </VBox>
+            <VBox styleClass="sidebar-footer" spacing="10">
+                <Label fx:id="sidebarUserName" text="User"  styleClass="sidebar-user-name"/>
+                <Label fx:id="sidebarUserRole" text="ROLE"  styleClass="sidebar-user-role"/>
+                <Button text="Logout" styleClass="logout-btn" onAction="#handleLogout"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <top>
+        <HBox styleClass="topbar" BorderPane.alignment="CENTER">
+            <Label fx:id="pageTitle" text="Dashboard Overview" styleClass="page-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="dateTimeLabel" text="" styleClass="topbar-date"/>
+        </HBox>
+    </top>
+
+    <center>
+        <StackPane fx:id="contentStack" BorderPane.alignment="CENTER">
+
+            <!-- PAGE 1: DASHBOARD -->
+            <VBox fx:id="dashboardPage" styleClass="content-area" spacing="20">
+                <HBox spacing="16">
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6">
+                        <Label text="TOTAL PATIENTS"      styleClass="stat-label"/>
+                        <Label fx:id="totalPatientsLabel" text="—" styleClass="stat-number"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6">
+                        <Label text="APPOINTMENTS TODAY"      styleClass="stat-label"/>
+                        <Label fx:id="appointmentsTodayLabel" text="—" styleClass="stat-number"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6">
+                        <Label text="PENDING INVOICES"      styleClass="stat-label"/>
+                        <Label fx:id="pendingInvoicesLabel" text="—" styleClass="stat-number"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6">
+                        <Label text="QUEUE SIZE"      styleClass="stat-label"/>
+                        <Label fx:id="queueSizeLabel" text="—" styleClass="stat-number"/>
+                    </VBox>
+                </HBox>
+                <HBox spacing="20" VBox.vgrow="ALWAYS">
+                    <VBox spacing="10" prefWidth="300" HBox.hgrow="ALWAYS">
+                        <Label text="Today's Queue" styleClass="section-title"/>
+                        <ListView fx:id="dashboardQueueList" VBox.vgrow="ALWAYS"/>
+                    </VBox>
+                    <VBox spacing="10" HBox.hgrow="ALWAYS">
+                        <Label text="Today's Appointments" styleClass="section-title"/>
+                        <TableView fx:id="recentAppointmentsTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="rApptDateCol"   text="Date"    prefWidth="110"/>
+                                <TableColumn fx:id="rApptTimeCol"   text="Time"    prefWidth="90"/>
+                                <TableColumn fx:id="rApptPatCol"    text="Patient" prefWidth="120"/>
+                                <TableColumn fx:id="rApptStatusCol" text="Status"  prefWidth="110"/>
+                            </columns>
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        </TableView>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <!-- PAGE 2: PATIENTS -->
+            <VBox fx:id="patientsPage" styleClass="content-area" spacing="16" visible="false" managed="false">
+                <HBox styleClass="action-bar" alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label text="Patient Management" styleClass="section-title"/>
+                        <Label text="Register, search, edit and manage patients" styleClass="section-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="patientSearchField" styleClass="search-field" promptText="Search patients…"/>
+                    <Button text="+ Add Patient" styleClass="primary-btn" onAction="#handleNewPatient"/>
+                </HBox>
+                <TableView fx:id="patientTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="patIdCol"      text="ID"           prefWidth="55"/>
+                        <TableColumn fx:id="patNameCol"    text="Full Name"    prefWidth="170"/>
+                        <TableColumn fx:id="patDobCol"     text="Date of Birth" prefWidth="120"/>
+                        <TableColumn fx:id="patEmailCol"   text="Email"        prefWidth="180"/>
+                        <TableColumn fx:id="patPhoneCol"   text="Phone"        prefWidth="110"/>
+                        <TableColumn fx:id="patGenderCol"  text="Gender"       prefWidth="70"/>
+                        <TableColumn fx:id="patActionsCol" text="Actions"      prefWidth="200"/>
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                </TableView>
+            </VBox>
+
+            <!-- PAGE 3: APPOINTMENTS -->
+            <VBox fx:id="appointmentsPage" styleClass="content-area" spacing="16" visible="false" managed="false">
+                <HBox styleClass="action-bar" alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label text="Appointment Scheduling" styleClass="section-title"/>
+                        <Label fx:id="apptSubtitle" text="Schedule, manage and track all appointments" styleClass="section-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="appointmentSearchField" styleClass="search-field" promptText="Search appointments…"/>
+                    <Button fx:id="newApptBtn" text="+ Schedule New" styleClass="primary-btn" onAction="#handleNewAppointment"/>
+                </HBox>
+                <TableView fx:id="appointmentTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="apptIdCol"     text="ID"       prefWidth="55"/>
+                        <TableColumn fx:id="apptPatCol"    text="Patient"  prefWidth="130"/>
+                        <TableColumn fx:id="apptDocCol"    text="Doctor"   prefWidth="130"/>
+                        <TableColumn fx:id="apptDateCol"   text="Date"     prefWidth="110"/>
+                        <TableColumn fx:id="apptTimeCol"   text="Time"     prefWidth="90"/>
+                        <TableColumn fx:id="apptStatusCol" text="Status"   prefWidth="110"/>
+                        <TableColumn fx:id="apptActionsCol" text="Actions" prefWidth="170"/>
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                </TableView>
+            </VBox>
+
+            <!-- PAGE 4: INVOICES -->
+            <VBox fx:id="invoicesPage" styleClass="content-area" spacing="16" visible="false" managed="false">
+                <HBox styleClass="action-bar" alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label text="Invoicing &amp; Billing" styleClass="section-title"/>
+                        <Label text="Create, view and manage patient invoices" styleClass="section-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <TextField fx:id="invoiceSearchField" styleClass="search-field" promptText="Search invoices…"/>
+                    <Button text="+ Create Invoice" styleClass="primary-btn" onAction="#handleNewInvoice"/>
+                </HBox>
+                <TableView fx:id="invoiceTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="invIdCol"      text="ID"           prefWidth="55"/>
+                        <TableColumn fx:id="invPatCol"     text="Patient ID"   prefWidth="90"/>
+                        <TableColumn fx:id="invAmountCol"  text="Amount ($)"   prefWidth="110"/>
+                        <TableColumn fx:id="invStatusCol"  text="Status"       prefWidth="110"/>
+                        <TableColumn fx:id="invDateCol"    text="Payment Date" prefWidth="120"/>
+                        <TableColumn fx:id="invActionsCol" text="Actions"      prefWidth="210"/>
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                </TableView>
+            </VBox>
+
+            <!-- PAGE 5: QUEUE -->
+            <VBox fx:id="queuePage" styleClass="content-area" spacing="16" visible="false" managed="false">
+                <HBox styleClass="action-bar" alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label text="Queue Management" styleClass="section-title"/>
+                        <Label text="Monitor and manage the active patient queue" styleClass="section-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Refresh" styleClass="secondary-btn" onAction="#loadQueueData"/>
+                    <Button fx:id="addQueueBtn" text="+ Add to Queue" styleClass="primary-btn" onAction="#handleAddToQueue"/>
+                </HBox>
+                <TableView fx:id="queueTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="queueIdCol"      text="Queue #"   prefWidth="80"/>
+                        <TableColumn fx:id="queuePatCol"     text="Patient"   prefWidth="130"/>
+                        <TableColumn fx:id="queueDocCol"     text="Doctor"    prefWidth="130"/>
+                        <TableColumn fx:id="queueStatusCol"  text="Status"    prefWidth="120"/>
+                        <TableColumn fx:id="queueTimeCol"    text="Queued At" prefWidth="160"/>
+                        <TableColumn fx:id="queueActionsCol" text="Actions"   prefWidth="140"/>
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                </TableView>
+            </VBox>
+
+            <!-- PAGE 6: STAFF MANAGEMENT (Admin only) -->
+            <VBox fx:id="staffPage" styleClass="content-area" spacing="16" visible="false" managed="false">
+                <HBox styleClass="action-bar" alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label text="Staff Management" styleClass="section-title"/>
+                        <Label text="Register, monitor and deregister doctors and receptionists" styleClass="section-subtitle"/>
+                    </VBox>
+                </HBox>
+                <VBox spacing="10">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Doctors" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="doctorSearchField" styleClass="search-field" promptText="Search doctors…" prefWidth="220"/>
+                        <Button text="+ Register Doctor" styleClass="primary-btn" onAction="#handleRegisterDoctor"/>
+                    </HBox>
+                    <TableView fx:id="doctorStaffTable" prefHeight="260">
+                        <columns>
+                            <TableColumn fx:id="drIdCol"      text="ID"             prefWidth="50"/>
+                            <TableColumn fx:id="drNameCol"    text="Full Name"      prefWidth="150"/>
+                            <TableColumn fx:id="drSpecCol"    text="Specialization" prefWidth="140"/>
+                            <TableColumn fx:id="drEmailCol"   text="Email"          prefWidth="180"/>
+                            <TableColumn fx:id="drPhoneCol"   text="Phone"          prefWidth="110"/>
+                            <TableColumn fx:id="drFloorCol"   text="Office"         prefWidth="70"/>
+                            <TableColumn fx:id="drStatusCol"  text="Active"         prefWidth="60"/>
+                            <TableColumn fx:id="drActionsCol" text="Actions"        prefWidth="200"/>
+                        </columns>
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                    </TableView>
+                </VBox>
+                <VBox spacing="10" VBox.vgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="12">
+                        <Label text="Receptionists" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <TextField fx:id="receptionistSearchField" styleClass="search-field" promptText="Search receptionists…" prefWidth="220"/>
+                        <Button text="+ Register Receptionist" styleClass="primary-btn" onAction="#handleRegisterReceptionist"/>
+                    </HBox>
+                    <TableView fx:id="receptionistStaffTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="recIdCol"      text="ID"       prefWidth="50"/>
+                            <TableColumn fx:id="recNameCol"    text="Full Name" prefWidth="170"/>
+                            <TableColumn fx:id="recEmailCol"   text="Email"    prefWidth="200"/>
+                            <TableColumn fx:id="recPhoneCol"   text="Phone"    prefWidth="120"/>
+                            <TableColumn fx:id="recStatusCol"  text="Active"   prefWidth="60"/>
+                            <TableColumn fx:id="recActionsCol" text="Actions"  prefWidth="200"/>
+                        </columns>
+                        <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                    </TableView>
+                </VBox>
+            </VBox>
+
+            <!-- PAGE 7: REPORTS (Admin only) -->
+            <VBox fx:id="reportsPage" styleClass="content-area" spacing="20" visible="false" managed="false">
+                <HBox styleClass="action-bar" alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="2">
+                        <Label text="Analytics &amp; Reports" styleClass="section-title"/>
+                        <Label text="Clinic performance overview and financial summary" styleClass="section-subtitle"/>
+                    </VBox>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="🔄  Refresh" styleClass="secondary-btn" onAction="#loadReportsData"/>
+                </HBox>
+
+                <!-- Summary Stat Cards -->
+                <HBox spacing="14">
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6">
+                        <Label text="TOTAL PATIENTS"    styleClass="stat-label"/>
+                        <Label fx:id="rptPatients"      text="—" styleClass="stat-number"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6">
+                        <Label text="ACTIVE DOCTORS"   styleClass="stat-label"/>
+                        <Label fx:id="rptDoctors"      text="—" styleClass="stat-number"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6">
+                        <Label text="RECEPTIONISTS"       styleClass="stat-label"/>
+                        <Label fx:id="rptReceptionists"   text="—" styleClass="stat-number"/>
+                    </VBox>
+                    <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6">
+                        <Label text="TOTAL APPOINTMENTS" styleClass="stat-label"/>
+                        <Label fx:id="rptAppointments"   text="—" styleClass="stat-number"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Revenue Cards -->
+                <HBox spacing="20" VBox.vgrow="ALWAYS">
+                    <VBox spacing="14" HBox.hgrow="ALWAYS">
+                        <Label text="Revenue Summary" styleClass="section-title"/>
+                        <HBox spacing="14">
+                            <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6"
+                                  style="-fx-border-color: #2ED573;">
+                                <Label text="REVENUE COLLECTED"  styleClass="stat-label"/>
+                                <Label fx:id="rptRevenuePaid"    text="-" styleClass="stat-number"
+                                       style="-fx-text-fill: #2ED573; -fx-font-size: 28px;"/>
+                            </VBox>
+                            <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="6"
+                                  style="-fx-border-color: #FFA502;">
+                                <Label text="REVENUE PENDING"    styleClass="stat-label"/>
+                                <Label fx:id="rptRevenuePending" text="-" styleClass="stat-number"
+                                       style="-fx-text-fill: #FFA502; -fx-font-size: 28px;"/>
+                            </VBox>
+                        </HBox>
+
+                        <Label text="Invoice Breakdown" styleClass="section-title"/>
+                        <HBox spacing="10">
+                            <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="4">
+                                <Label text="PAID"           styleClass="stat-label"/>
+                                <Label fx:id="rptInvPaid"   text="—" styleClass="stat-number"
+                                       style="-fx-font-size:26px; -fx-text-fill: #2ED573;"/>
+                            </VBox>
+                            <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="4">
+                                <Label text="PENDING"             styleClass="stat-label"/>
+                                <Label fx:id="rptInvPending"      text="—" styleClass="stat-number"
+                                       style="-fx-font-size:26px; -fx-text-fill: #FFA502;"/>
+                            </VBox>
+                            <VBox styleClass="stat-card" HBox.hgrow="ALWAYS" alignment="CENTER" spacing="4">
+                                <Label text="CANCELLED"           styleClass="stat-label"/>
+                                <Label fx:id="rptInvCancelled"    text="—" styleClass="stat-number"
+                                       style="-fx-font-size:26px; -fx-text-fill: #FF4757;"/>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+
+                    <!-- Appointment Breakdown -->
+                    <VBox spacing="14" HBox.hgrow="ALWAYS">
+                        <Label text="Appointment Breakdown by Status" styleClass="section-title"/>
+                        <TableView fx:id="apptBreakdownTable" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="apptBreakStatusCol" text="Status" prefWidth="160"/>
+                                <TableColumn fx:id="apptBreakCountCol"  text="Count"  prefWidth="120"/>
+                            </columns>
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+                        </TableView>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+        </StackPane>
+    </center>
+
+</BorderPane>

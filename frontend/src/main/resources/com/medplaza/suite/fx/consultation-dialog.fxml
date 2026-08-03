@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.medplaza.suite.fx.ConsultationDialogController"
+      spacing="0"
+      style="-fx-background-color: #0F1923; -fx-min-width: 900; -fx-min-height: 680;">
+
+    <!-- ── Title Bar ────────────────────────────────────────────────────── -->
+    <HBox style="-fx-background-color: #162130; -fx-padding: 16 20; -fx-alignment: CENTER_LEFT; -fx-border-color: #1E3448; -fx-border-width: 0 0 1 0;">
+        <Label text="🩺  Doctor Consultation"
+               style="-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #4ECDC4;"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="✕ Close" onAction="#handleClose"
+                style="-fx-background-color: transparent; -fx-text-fill: #8899AA; -fx-cursor: hand; -fx-font-size: 13px;"/>
+    </HBox>
+
+    <!-- ── Patient Info Header ──────────────────────────────────────────── -->
+    <HBox style="-fx-background-color: #1A2840; -fx-padding: 12 20; -fx-spacing: 30; -fx-border-color: #1E3448; -fx-border-width: 0 0 1 0;">
+        <VBox spacing="3">
+            <Label text="PATIENT" style="-fx-font-size: 9px; -fx-text-fill: #557799; -fx-font-weight: bold;"/>
+            <Label fx:id="patientNameLabel" text="—" style="-fx-font-size: 15px; -fx-text-fill: #E8EEF4; -fx-font-weight: bold;"/>
+        </VBox>
+        <VBox spacing="3">
+            <Label text="DATE OF BIRTH" style="-fx-font-size: 9px; -fx-text-fill: #557799; -fx-font-weight: bold;"/>
+            <Label fx:id="patientDobLabel" text="—" style="-fx-font-size: 13px; -fx-text-fill: #A0B0C0;"/>
+        </VBox>
+        <VBox spacing="3">
+            <Label text="GENDER" style="-fx-font-size: 9px; -fx-text-fill: #557799; -fx-font-weight: bold;"/>
+            <Label fx:id="patientGenderLabel" text="—" style="-fx-font-size: 13px; -fx-text-fill: #A0B0C0;"/>
+        </VBox>
+        <VBox spacing="3">
+            <Label text="PHONE" style="-fx-font-size: 9px; -fx-text-fill: #557799; -fx-font-weight: bold;"/>
+            <Label fx:id="patientPhoneLabel" text="—" style="-fx-font-size: 13px; -fx-text-fill: #A0B0C0;"/>
+        </VBox>
+        <VBox spacing="3">
+            <Label text="APPOINTMENT DATE" style="-fx-font-size: 9px; -fx-text-fill: #557799; -fx-font-weight: bold;"/>
+            <Label fx:id="appointmentDateLabel" text="—" style="-fx-font-size: 13px; -fx-text-fill: #4ECDC4;"/>
+        </VBox>
+    </HBox>
+
+    <!-- ── Main Split Layout ─────────────────────────────────────────────── -->
+    <HBox VBox.vgrow="ALWAYS" spacing="0">
+
+        <!-- LEFT: Medical History ─────────────────────────────────────── -->
+        <VBox style="-fx-background-color: #111D2A; -fx-padding: 14; -fx-border-color: #1E3448; -fx-border-width: 0 1 0 0;"
+              prefWidth="300" minWidth="260">
+            <Label text="📋  Medical History" style="-fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #A0C4D8; -fx-padding: 0 0 8 0;"/>
+            <TableView fx:id="historyTable" VBox.vgrow="ALWAYS"
+                       style="-fx-background-color: #0F1923; -fx-border-color: #1E3448; -fx-table-cell-border-color: #1A2535;">
+                <placeholder><Label text="No previous consultations" style="-fx-text-fill: #556677;"/></placeholder>
+                <columns>
+                    <TableColumn fx:id="histDateCol" text="Date" prefWidth="80"/>
+                    <TableColumn fx:id="histDiagCol" text="Diagnosis" prefWidth="100"/>
+                    <TableColumn fx:id="histDrugsCol" text="Drugs" prefWidth="80"/>
+                    <TableColumn fx:id="histFeeCol" text="Fee" prefWidth="70"/>
+                </columns>
+            </TableView>
+        </VBox>
+
+        <!-- RIGHT: Consultation Form ──────────────────────────────────── -->
+        <ScrollPane VBox.vgrow="ALWAYS" HBox.hgrow="ALWAYS"
+                    fitToWidth="true"
+                    style="-fx-background-color: #0F1923; -fx-background: #0F1923;">
+            <VBox spacing="14" style="-fx-padding: 18;">
+
+                <!-- Diagnosis -->
+                <VBox spacing="6">
+                    <Label text="🔬  DIAGNOSIS *" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #4ECDC4;"/>
+                    <TextArea fx:id="diagnosisArea" promptText="Enter diagnosis…"
+                              prefRowCount="3" wrapText="true"
+                              style="-fx-background-color: #FFFFFF; -fx-text-fill: #111111; -fx-border-color: #2A4060; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 8; -fx-font-size: 13px;"/>
+                </VBox>
+
+                <!-- Prescribed Drugs -->
+                <VBox spacing="8">
+                    <Label text="💊  PRESCRIBED DRUGS" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #F7B731;"/>
+
+                    <!-- Add drug row -->
+                    <HBox spacing="8" style="-fx-alignment: CENTER_LEFT;">
+                        <TextField fx:id="newDrugName"    promptText="Drug name" prefWidth="150"
+                                   style="-fx-background-color: #162130; -fx-text-fill: #D8E8F0; -fx-border-color: #2A4060; -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 6; -fx-font-size: 12px;"/>
+                        <TextField fx:id="newDrugDosage"  promptText="Dosage (e.g. 500mg)" prefWidth="130"
+                                   style="-fx-background-color: #162130; -fx-text-fill: #D8E8F0; -fx-border-color: #2A4060; -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 6; -fx-font-size: 12px;"/>
+                        <TextField fx:id="newDrugFreq"    promptText="Frequency" prefWidth="120"
+                                   style="-fx-background-color: #162130; -fx-text-fill: #D8E8F0; -fx-border-color: #2A4060; -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 6; -fx-font-size: 12px;"/>
+                        <TextField fx:id="newDrugDur"     promptText="Duration" prefWidth="100"
+                                   style="-fx-background-color: #162130; -fx-text-fill: #D8E8F0; -fx-border-color: #2A4060; -fx-border-radius: 5; -fx-background-radius: 5; -fx-padding: 6; -fx-font-size: 12px;"/>
+                        <Button text="+ Add" onAction="#handleAddDrug"
+                                style="-fx-background-color: #F7B731; -fx-text-fill: #1A2A3A; -fx-font-weight: bold; -fx-background-radius: 5; -fx-cursor: hand; -fx-padding: 6 12;"/>
+                    </HBox>
+
+                    <!-- Drugs table -->
+                    <TableView fx:id="drugsTable" prefHeight="140"
+                               style="-fx-background-color: #0F1923; -fx-border-color: #2A4060; -fx-table-cell-border-color: #1A2535;">
+                        <placeholder><Label text="No drugs prescribed yet" style="-fx-text-fill: #556677;"/></placeholder>
+                        <columns>
+                            <TableColumn fx:id="drugNameCol"   text="Drug"      prefWidth="150"/>
+                            <TableColumn fx:id="drugDosageCol" text="Dosage"    prefWidth="110"/>
+                            <TableColumn fx:id="drugFreqCol"   text="Frequency" prefWidth="120"/>
+                            <TableColumn fx:id="drugDurCol"    text="Duration"  prefWidth="100"/>
+                            <TableColumn fx:id="drugActCol"    text=""          prefWidth="50"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+
+                <!-- Notes -->
+                <VBox spacing="6">
+                    <Label text="📝  CLINICAL NOTES / FOLLOW-UP" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #A0C4D8;"/>
+                    <TextArea fx:id="notesArea" promptText="Follow-up instructions, observations…"
+                              prefRowCount="3" wrapText="true"
+                              style="-fx-background-color: #FFFFFF; -fx-text-fill: #111111; -fx-border-color: #2A4060; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 8; -fx-font-size: 13px;"/>
+                </VBox>
+
+                <!-- Fee + Pharmacy + Follow-up row -->
+                <HBox spacing="20" style="-fx-alignment: CENTER_LEFT;">
+
+                    <!-- Fee -->
+                    <VBox spacing="6">
+                        <Label text="🧾  CONSULTATION FEE (KES)" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #4ECDC4;"/>
+                        <TextField fx:id="feeField" promptText="e.g. 1500.00" prefWidth="150"
+                                   style="-fx-background-color: #162130; -fx-text-fill: #D8E8F0; -fx-border-color: #2A4060; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 8; -fx-font-size: 13px;"/>
+                        <Label text="Creates invoice automatically" style="-fx-font-size: 10px; -fx-text-fill: #4ECDC4; -fx-opacity: 0.7;"/>
+                    </VBox>
+
+                    <!-- Follow-up Date -->
+                    <VBox spacing="6">
+                        <Label text="📅  FOLLOW-UP DATE" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #A0C4D8;"/>
+                        <TextField fx:id="followUpDateField" promptText="yyyy-MM-dd" prefWidth="140"
+                                   style="-fx-background-color: #162130; -fx-text-fill: #D8E8F0; -fx-border-color: #2A4060; -fx-border-radius: 6; -fx-background-radius: 6; -fx-padding: 8; -fx-font-size: 13px;"/>
+                    </VBox>
+
+                    <!-- Pharmacy Referral -->
+                    <VBox spacing="6" style="-fx-alignment: CENTER_LEFT;">
+                        <Label text="🏥  PHARMACY REFERRAL" style="-fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #F7B731;"/>
+                        <CheckBox fx:id="pharmacyReferralCheckbox"
+                                  text="Send patient to pharmacy"
+                                  style="-fx-text-fill: #D8E8F0; -fx-font-size: 13px;"/>
+                        <Label text="Adds patient to pharmacy queue" style="-fx-font-size: 10px; -fx-text-fill: #F7B731; -fx-opacity: 0.7;"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Status + Buttons -->
+                <HBox spacing="12" style="-fx-alignment: CENTER_LEFT; -fx-padding: 8 0 0 0;">
+                    <Label fx:id="statusLabel" text=""
+                           style="-fx-text-fill: #8899AA; -fx-font-size: 12px;" HBox.hgrow="ALWAYS"/>
+                    <Button text="Cancel" onAction="#handleClose"
+                            style="-fx-background-color: #2A3A50; -fx-text-fill: #A0B0C0; -fx-background-radius: 6; -fx-cursor: hand; -fx-padding: 8 20;"/>
+                    <Button fx:id="saveBtn" text="Save Consultation" onAction="#handleSave"
+                            style="-fx-background-color: linear-gradient(to right, #4ECDC4, #44B0A8); -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6; -fx-cursor: hand; -fx-padding: 8 24;"/>
+                </HBox>
+
+            </VBox>
+        </ScrollPane>
+    </HBox>
+
+</VBox>
