@@ -11,20 +11,21 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
  * Unit tests for ConsultationService.
  *
  * SOLID Demonstrated:
- *  - Single Responsibility: ConsultationService only handles consultation logic
- *  - Dependency Inversion: we mock interfaces, not concrete classes
+ *  - Single Responsibility: ConsultationService handles only consultation logic
+ *  - Dependency Inversion: depends on repository/service interfaces (mocked here)
  *
- * Testing: Pure unit tests using Mockito — no database required.
+ * Testing: Pure unit tests using Mockito.
+ *  No database, no Spring context needed — fully isolated.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ConsultationService Unit Tests")
@@ -42,11 +43,10 @@ class ConsultationServiceTest {
     @InjectMocks
     ConsultationService consultationService;
 
-    // ── Test 1: Fee > 0 creates an invoice ─────────────────────────────────
-
+    // ── Test 1: Fee > 0 → auto-creates invoice ────────────────────────────────
     @Test
-    @DisplayName("✅ Should auto-create invoice when consultation fee is provided")
-    void createConsultation_WithFee_ShouldCreateInvoice() {
+    @DisplayName("✅ Should auto-create invoice when consultation fee is greater than zero")
+    void createConsultation_WithFee_ShouldAutoCreateInvoice() {
         // ARRANGE
         Consultation c = new Consultation();
         c.setPatientId(1L);
@@ -61,20 +61,18 @@ class ConsultationServiceTest {
         Consultation result = consultationService.createConsultation(c);
 
         // ASSERT
-        assertNotNull(result, "Result should not be null");
+        assertNotNull(result);
         assertEquals("Malaria", result.getDiagnosis());
-        assertEquals(new BigDecimal("1500.00"), result.getConsultationFee());
 
-        // Invoice must be created
+        // Invoice must be created with correct patientId and fee
         verify(invoiceService, times(1))
-                .createInvoice(eq(1L), any(), eq(new BigDecimal("1500.00")));
+                .createInvoice(eq(1L), isNull(), eq(new BigDecimal("1500.00")));
 
-        // No pharmacy queue (referral = false)
+        // No pharmacy queue — referral is false
         verify(queueService, never()).addToQueueFromBody(any(Queue.class));
     }
 
-    // ── Test 2: Pharmacy referral adds to queue ─────────────────────────────
-
+    // ── Test 2: pharmacyReferral=true → adds to queue ────────────────────────
     @Test
     @DisplayName("✅ Should add patient to pharmacy queue when referral is checked")
     void createConsultation_WithPharmacyReferral_ShouldAddToQueue() {
@@ -83,22 +81,23 @@ class ConsultationServiceTest {
         c.setPatientId(1L);
         c.setDoctorId(2L);
         c.setDiagnosis("Hypertension");
-        c.setConsultationFee(BigDecimal.ZERO);  // no fee
-        c.setPharmacyReferral(true);            // send to pharmacy
+        c.setConsultationFee(BigDecimal.ZERO);   // no fee
+        c.setPharmacyReferral(true);             // referred to pharmacy
 
         when(consultationRepository.save(any(Consultation.class))).thenReturn(c);
 
         // ACT
         consultationService.createConsultation(c);
 
-        // ASSERT
+        // ASSERT — queue entry created
         verify(queueService, times(1)).addToQueueFromBody(any(Queue.class));
+
         // No invoice — fee is zero
-        verify(invoiceService, never()).createInvoice(any(), any(), any());
+        verify(invoiceService, never())
+                .createInvoice(anyLong(), any(), any(BigDecimal.class));
     }
 
-    // ── Test 3: No fee, no referral = only save ─────────────────────────────
-
+    // ── Test 3: No fee, no referral → only saves ─────────────────────────────
     @Test
     @DisplayName("✅ Should only save when fee is zero and no pharmacy referral")
     void createConsultation_NoFeeNoReferral_ShouldOnlySave() {
@@ -117,36 +116,37 @@ class ConsultationServiceTest {
 
         // ASSERT
         assertNotNull(result);
+        assertEquals("Common cold", result.getDiagnosis());
         verify(consultationRepository, times(1)).save(c);
         verify(invoiceService, never()).createInvoice(any(), any(), any());
         verify(queueService,   never()).addToQueueFromBody(any());
     }
 
-    // ── Test 4: Update only changes provided fields ─────────────────────────
-
+    // ── Test 4: Update only changes non-null fields ───────────────────────────
     @Test
-    @DisplayName("✅ Update should only change fields that are provided")
-    void updateConsultation_ShouldOnlyUpdateProvidedFields() {
-        // ARRANGE — existing record in DB
+    @DisplayName("✅ Update should only overwrite fields that are non-null in the update object")
+    void updateConsultation_ShouldOnlyOverwriteNonNullFields() {
+        // ARRANGE — existing record
         Consultation existing = new Consultation();
         existing.setConsultationId(10L);
-        existing.setPatientId(1L);
         existing.setDiagnosis("Original Diagnosis");
-        existing.setNotes("Original notes");
+        existing.setNotes("Original Notes");
+        existing.setPrescriptions("Paracetamol 500mg");
 
-        // Partial update — only changing diagnosis
+        // Update — only changing diagnosis, leave notes and prescriptions intact
         Consultation update = new Consultation();
         update.setDiagnosis("Updated Diagnosis");
+        // notes and prescriptions intentionally left null
 
-        when(consultationRepository.findById(10L))
-                .thenReturn(java.util.Optional.of(existing));
+        when(consultationRepository.findById(10L)).thenReturn(Optional.of(existing));
         when(consultationRepository.save(any())).thenAnswer(i -> i.getArgument(0));
 
         // ACT
         Consultation result = consultationService.updateConsultation(10L, update);
 
         // ASSERT
-        assertEquals("Updated Diagnosis", result.getDiagnosis());
-        assertEquals("Original notes", result.getNotes()); // unchanged
+        assertEquals("Updated Diagnosis",   result.getDiagnosis());
+        assertEquals("Original Notes",      result.getNotes());        // unchanged
+        assertEquals("Paracetamol 500mg",   result.getPrescriptions()); // unchanged
     }
 }

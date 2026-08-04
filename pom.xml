@@ -116,6 +116,17 @@
                     <mainClass>com.medplaza.suite.MedPlazaSuiteApplication</mainClass>
                 </configuration>
             </plugin>
+            <!-- Enable Mockito inline mocking on JDK 21+ -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>
+                        -XX:+EnableDynamicAgentLoading
+                        -Xshare:off
+                    </argLine>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.flywaydb</groupId>
                 <artifactId>flyway-maven-plugin</artifactId>
