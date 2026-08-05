@@ -1,6 +1,6 @@
 # MedPlaza Suite 🏥
 
-A full-stack **Hospital Management System** built with:
+A full-stack **Hospital Management System** built with tools:
 
 - **Backend:** Spring Boot 3 · Java 17 · MySQL 8 · JPA/Hibernate · Spring Security + JWT
 - **Frontend:** JavaFX 17 · Maven
