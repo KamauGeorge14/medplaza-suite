@@ -1,6 +1,8 @@
 package com.medplaza.suite.fx;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.apache.hc.client5.http.classic.methods.*;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
@@ -22,7 +24,11 @@ import java.util.Map;
 public class HttpClientUtil {
 
     private static final CloseableHttpClient httpClient = HttpClients.createDefault();
-    private static final ObjectMapper objectMapper = new ObjectMapper();
+    // JavaTimeModule is required so LocalDate (e.g. dateOfBirth) serialises
+    // as "2000-01-15" (not a broken JSON object) when sending to the backend.
+    private static final ObjectMapper objectMapper = new ObjectMapper()
+            .registerModule(new JavaTimeModule())
+            .configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
 
     // ── Helper ────────────────────────────────────────────────────────────────
 
